@@ -1,0 +1,328 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>المحاسب الذكي</title>
+    
+    <!-- تهيئة أيقونة التطبيق للموبايل -->
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2872/2872158.png">
+    <link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogInBybyBBY2NvdW50YW50IiwKICAic2hvcnRfbmFtZSI6ICLQp9mE2YXYrdin2LPYqCDYp9mE2LDZg9mKIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmOGZhZmMiLAogICJ0aGVtZV9jb2xvciI6ICIjMjU2M2ViIiwKICAiaWNvbnMiOiBbCiAgICB7CiAgICAgICJzcmMiOiAiaHR0cHM6Ly9jZG4taWNvbnMtcG5nLmZsaXRpY29uLmNvbS81MTIvMjg3Mi8yODcyMTU4LnBuZyIsCiAgICAgICJzaXplcyI6ICI1MTJ4NTEyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIgogICAgfQogIF0KfQ==">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: #f8fafc;
+            user-select: none;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-content { display: none; padding-bottom: 90px; }
+        .tab-content.active { display: block; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; height: 75px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around; align-items: center;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            z-index: 100; border-top: 1px solid #f1f5f9;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; color: #94a3b8; font-size: 11px; font-weight: 600; transition: 0.3s; }
+        .nav-item.active { color: #2563eb; }
+        .nav-item svg { width: 26px; height: 26px; margin-bottom: 2px; }
+
+        .ios-card { background: white; border-radius: 20px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .btn-primary { background: #2563eb; color: white; border-radius: 15px; padding: 16px; font-weight: bold; width: 100%; transition: 0.2s; }
+        .btn-primary:active { transform: scale(0.97); background: #1d4ed8; }
+        
+        input, select { 
+            background: #f1f5f9 !important; border: 2px solid transparent !important;
+            padding: 14px !important; border-radius: 12px !important; width: 100%;
+            font-size: 16px !important; /* يمنع التكبير التلقائي في الآيفون */
+        }
+        input:focus { border-color: #2563eb !important; outline: none; background: white !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="p-5 flex justify-between items-center bg-white border-b sticky top-0 z-50">
+        <div>
+            <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider">نظام الإدارة المالي</p>
+            <h1 class="text-xl font-extrabold text-slate-800">المحاسب الذكي</h1>
+        </div>
+        <div class="flex gap-2">
+            <button onclick="getAIInsights()" class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center shadow-sm border border-blue-100">
+                ✨
+            </button>
+        </div>
+    </header>
+
+    <main class="p-4">
+        <!-- Dashboard -->
+        <div id="dashboard" class="tab-content active">
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="ios-card bg-gradient-to-br from-blue-600 to-blue-700 text-white">
+                    <p class="text-xs opacity-80">الخزينة الحالية</p>
+                    <p id="total-cash" class="text-2xl font-black mt-1">0.00</p>
+                </div>
+                <div class="ios-card bg-white border-l-4 border-emerald-500">
+                    <p class="text-xs text-slate-400 uppercase">إجمالي المبيعات</p>
+                    <p id="total-sales" class="text-xl font-bold text-slate-800 mt-1">0.00</p>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-slate-700">العمليات الأخيرة</h3>
+                <button onclick="showTab('reports')" class="text-xs text-blue-600 font-bold">عرض الكل</button>
+            </div>
+            <div id="recent-transactions" class="space-y-3">
+                <!-- Transactions list -->
+            </div>
+        </div>
+
+        <!-- Sales Screen -->
+        <div id="sales" class="tab-content">
+            <div class="ios-card">
+                <h2 class="text-lg font-black mb-5">فاتورة بيع جديدة</h2>
+                <div class="space-y-4">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 mr-2">اختر الصنف</label>
+                        <select id="sales-item-id" onchange="calculateTotal('sale')"></select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 mr-2">الكمية</label>
+                            <input type="number" id="sales-qty" oninput="calculateTotal('sale')" placeholder="0">
+                        </div>
+                        <div class="space-y-1">
+                            <label class="text-xs font-bold text-slate-500 mr-2">الإجمالي</label>
+                            <input type="text" id="sales-total" readonly class="text-blue-600 font-black" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500 mr-2">المبلغ المدفوع</label>
+                        <input type="number" id="sales-paid" class="text-lg font-bold" placeholder="0.00">
+                    </div>
+                    <button onclick="processTransaction('sale')" class="btn-primary mt-4 shadow-blue-200 shadow-lg">تأكيد العملية ⚡</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Screen -->
+        <div id="items" class="tab-content">
+            <div class="ios-card mb-6">
+                <h2 class="text-lg font-black mb-4">أضف صنف للمخزن</h2>
+                <div class="grid gap-3">
+                    <input type="text" id="item-name" placeholder="اسم المنتج">
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="item-price-buy" placeholder="سعر الشراء">
+                        <input type="number" id="item-price-sell" placeholder="سعر البيع">
+                    </div>
+                    <button onclick="addItem()" class="bg-slate-800 text-white p-4 rounded-xl font-bold">حفظ الصنف</button>
+                </div>
+            </div>
+            <div id="mobile-items-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Reports Screen -->
+        <div id="reports" class="tab-content">
+            <div class="ios-card mb-4">
+                <h2 class="font-black mb-2 text-center">كشف الحساب</h2>
+                <div class="flex justify-around border-t pt-4">
+                    <div class="text-center">
+                        <p class="text-[10px] text-slate-400">تحصيل</p>
+                        <p id="rep-in" class="font-bold text-emerald-600">0</p>
+                    </div>
+                    <div class="text-center border-x px-8">
+                        <p class="text-[10px] text-slate-400">مصاريف</p>
+                        <p id="rep-out" class="font-bold text-red-600">0</p>
+                    </div>
+                </div>
+            </div>
+            <div id="full-ledger" class="space-y-2"></div>
+        </div>
+
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <button onclick="showTab('dashboard')" class="nav-item active" id="btn-dashboard">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>الرئيسية</span>
+        </button>
+        <button onclick="showTab('sales')" class="nav-item" id="btn-sales">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg>
+            <span>بيع</span>
+        </button>
+        <button onclick="showTab('items')" class="nav-item" id="btn-items">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M20 13c-1.1 0-2 .9-2 2v3c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2v-3c0-1.1-.9-2-2-2s-2 .9-2 2v3c0 2.2 1.8 4 4 4h8c2.2 0 4-1.8 4-4v-3c0-1.1-.9-2-2-2zM12 10L8 6h3V2h2v4h3l-4 4z"/></svg>
+            <span>المخزن</span>
+        </button>
+        <button onclick="showTab('reports')" class="nav-item" id="btn-reports">
+            <svg fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zM7 10h2v7H7zm4-3h2v10h-2zm4 6h2v4h-2z"/></svg>
+            <span>التقارير</span>
+        </button>
+    </nav>
+
+    <!-- AI Modal -->
+    <div id="ai-modal" class="fixed inset-0 bg-black/60 backdrop-blur-md z-[200] hidden flex items-end">
+        <div class="bg-white w-full rounded-t-[30px] p-8 max-h-[80vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-6"></div>
+            <div id="ai-content" class="text-slate-700 leading-relaxed"></div>
+            <button onclick="closeAI()" class="w-full mt-8 bg-slate-100 p-4 rounded-xl font-bold">فهمت</button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-6 py-3 rounded-2xl text-sm font-bold z-[300] hidden shadow-2xl"></div>
+
+    <script>
+        const apiKey = ""; 
+        let data = JSON.parse(localStorage.getItem('smart_acc_mobile')) || { items: [], ledger: [], cash: 0 };
+
+        function saveData() {
+            localStorage.setItem('smart_acc_mobile', JSON.stringify(data));
+            render();
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('btn-' + id).classList.add('active');
+            
+            if(id === 'sales') {
+                const sel = document.getElementById('sales-item-id');
+                sel.innerHTML = '<option value="">اختر الصنف</option>' + 
+                    data.items.map(i => `<option value="${i.id}">${i.name} (متوفر: ${i.stock})</option>`).join('');
+            }
+            window.scrollTo(0,0);
+        }
+
+        function calculateTotal(type) {
+            const id = document.getElementById('sales-item-id').value;
+            const qty = parseFloat(document.getElementById('sales-qty').value) || 0;
+            const item = data.items.find(i => i.id == id);
+            if(item) document.getElementById('sales-total').value = (item.sell * qty).toFixed(2);
+        }
+
+        function processTransaction(type) {
+            const iid = document.getElementById('sales-item-id').value;
+            const qty = parseFloat(document.getElementById('sales-qty').value);
+            const paid = parseFloat(document.getElementById('sales-paid').value) || 0;
+
+            if(!iid || !qty) return notify("أدخل البيانات كاملة");
+            const item = data.items.find(i => i.id == iid);
+            const total = item.sell * qty;
+
+            if(item.stock < qty) return notify("المخزون لا يكفي!");
+
+            item.stock -= qty;
+            data.cash += paid;
+            data.ledger.push({
+                date: new Date().toLocaleDateString('ar-EG') + ' ' + new Date().toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}),
+                type: 'بيع',
+                desc: `${item.name} (${qty})`,
+                amount: paid,
+                color: 'emerald'
+            });
+
+            saveData();
+            notify("تمت عملية البيع بنجاح ✅");
+            showTab('dashboard');
+            document.getElementById('sales-qty').value = '';
+            document.getElementById('sales-paid').value = '';
+        }
+
+        function addItem() {
+            const name = document.getElementById('item-name').value;
+            const buy = parseFloat(document.getElementById('item-price-buy').value);
+            const sell = parseFloat(document.getElementById('item-price-sell').value);
+            if(name && buy && sell) {
+                data.items.push({id: Date.now(), name, buy, sell, stock: 0});
+                saveData();
+                document.getElementById('item-name').value = '';
+                notify("تمت إضافة الصنف");
+            }
+        }
+
+        function render() {
+            document.getElementById('total-cash').innerText = data.cash.toLocaleString() + ' ج.م';
+            const sales = data.ledger.filter(l=>l.type==='بيع').reduce((a,c)=>a+c.amount, 0);
+            document.getElementById('total-sales').innerText = sales.toLocaleString();
+
+            const recent = document.getElementById('recent-transactions');
+            recent.innerHTML = data.ledger.slice(-5).reverse().map(l => `
+                <div class="ios-card flex justify-between items-center py-4">
+                    <div>
+                        <p class="font-bold text-sm">${l.desc}</p>
+                        <p class="text-[10px] text-slate-400">${l.date}</p>
+                    </div>
+                    <p class="font-black text-emerald-600">+${l.amount}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('mobile-items-list').innerHTML = data.items.map(i => `
+                <div class="ios-card flex justify-between items-center mb-2">
+                    <p class="font-bold">${i.name}</p>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs text-slate-400">المخزون:</span>
+                        <span class="bg-blue-100 text-blue-600 px-3 py-1 rounded-full font-bold text-xs">${i.stock}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            const fullLedger = document.getElementById('full-ledger');
+            fullLedger.innerHTML = data.ledger.slice().reverse().map(l => `
+                <div class="flex justify-between p-3 border-b text-sm">
+                    <span>${l.date}</span>
+                    <span class="font-bold">${l.desc}</span>
+                    <span class="text-emerald-600">${l.amount}</span>
+                </div>
+            `).join('');
+            
+            document.getElementById('rep-in').innerText = sales;
+        }
+
+        function notify(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2000);
+        }
+
+        async function getAIInsights() {
+            const modal = document.getElementById('ai-modal');
+            const content = document.getElementById('ai-content');
+            modal.classList.remove('hidden');
+            content.innerHTML = "جاري تحليل البيانات...";
+
+            const prompt = `بياناتي: خزينة ${data.cash}، مبيعات ${data.ledger.length}، أصناف ${data.items.length}. أعطني نصيحة مالية واحدة قصيرة جداً.`;
+
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({contents: [{parts: [{text: prompt}]}]})
+                });
+                const json = await res.json();
+                content.innerText = json.candidates[0].content.parts[0].text;
+            } catch {
+                content.innerText = "فشل الاتصال بالذكاء الاصطناعي.";
+            }
+        }
+
+        function closeAI() { document.getElementById('ai-modal').classList.add('hidden'); }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
